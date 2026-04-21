@@ -1,3 +1,5 @@
+package org.example.domain.enums;
+
 public enum Denomination {
     THOUSAND(1000),
     FIVE_HUNDRED(500),
@@ -16,3 +18,4 @@ public enum Denomination {
         return value;
     }
 }
+//v.2
