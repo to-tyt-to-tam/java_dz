@@ -1,0 +1,5 @@
+package org.example.exception;
+public class InvalidAmountException extends Exception {
+    public InvalidAmountException(String message) { super(message); }
+}
+// v.2
