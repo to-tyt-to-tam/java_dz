@@ -1,13 +1,22 @@
 package org.example.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 import org.example.domain.enums.AccountType;
 
+@Entity
+@DiscriminatorValue("CREDIT")
 public class CreditAccount extends BankAccount {
 
-    private final long creditLine;
+    @Column
+    private long creditLine;
 
-    public CreditAccount(Long userId, String ownerName, long creditLine) {
-        super(userId, ownerName, 0);
+    public CreditAccount() {
+    }
+
+    public CreditAccount(User user, String ownerName, long creditLine) {
+        super(user, ownerName, 0);
         this.creditLine = creditLine;
     }
 
@@ -32,5 +41,9 @@ public class CreditAccount extends BankAccount {
 
     public long getCreditLine() {
         return creditLine;
+    }
+
+    public void setCreditLine(long creditLine) {
+        this.creditLine = creditLine;
     }
 }

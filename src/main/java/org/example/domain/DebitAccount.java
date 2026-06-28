@@ -1,11 +1,18 @@
 package org.example.domain;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 import org.example.domain.enums.AccountType;
 
+@Entity
+@DiscriminatorValue("DEBIT")
 public class DebitAccount extends BankAccount {
 
-    public DebitAccount(Long userId, String ownerName, long initialBalance) {
-        super(userId, ownerName, initialBalance);
+    public DebitAccount() {
+    }
+
+    public DebitAccount(User user, String ownerName, long initialBalance) {
+        super(user, ownerName, initialBalance);
     }
 
     @Override

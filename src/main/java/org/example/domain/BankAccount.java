@@ -1,16 +1,33 @@
 package org.example.domain;
 
+import jakarta.persistence.*;
 import org.example.domain.enums.AccountType;
 
+@Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "account_type", discriminatorType = DiscriminatorType.STRING)
+@Table(name = "accounts")
 public abstract class BankAccount {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private Long userId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(nullable = false)
     private String ownerName;
+
+    @Column(nullable = false)
     protected long balance;
 
-    public BankAccount(Long userId, String ownerName, long initialBalance) {
-        this.userId = userId;
+    public BankAccount() {
+    }
+
+    public BankAccount(User user, String ownerName, long initialBalance) {
+        this.user = user;
         this.ownerName = ownerName;
         this.balance = initialBalance;
     }
@@ -23,16 +40,28 @@ public abstract class BankAccount {
         this.id = id;
     }
 
-    public Long getUserId() {
-        return userId;
+    public User getUser() {
+        return user;
     }
 
-    public void setUserId(Long userId) {
-        this.userId = userId;
+    public void setUser(User user) {
+        this.user = user;
     }
 
     public String getOwnerName() {
         return ownerName;
+    }
+
+    public void setOwnerName(String ownerName) {
+        this.ownerName = ownerName;
+    }
+
+    public long getBalance() {
+        return balance;
+    }
+
+    public void setBalance(long balance) {
+        this.balance = balance;
     }
 
     public void deposit(long amount) {
@@ -40,10 +69,6 @@ public abstract class BankAccount {
     }
 
     public abstract boolean withdraw(long amount);
-
-    public long getBalance() {
-        return balance;
-    }
 
     public abstract AccountType getAccountType();
 
