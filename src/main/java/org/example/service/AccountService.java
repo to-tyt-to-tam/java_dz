@@ -31,7 +31,11 @@ public class AccountService {
 
         AccountType type;
         try {
-            type = AccountType.valueOf(request.getType().toUpperCase());
+            String typeStr = request.getType();
+            if (typeStr == null || typeStr.isBlank()) {
+                throw new IllegalArgumentException("Account type must be specified");
+            }
+            type = AccountType.valueOf(typeStr.toUpperCase());
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Unknown account type: " + request.getType());
         }
@@ -106,6 +110,14 @@ public class AccountService {
         long totalBalance = accounts.stream().mapToLong(BankAccount::getBalance).sum();
         long totalAvailable = accounts.stream().mapToLong(BankAccount::getAvailableFunds).sum();
         return new SummaryResponse(userId, totalBalance, totalAvailable, accounts.size());
+    }
+
+    // Метод для проверки владельца счёта (используется в @PreAuthorize)
+    @Transactional(readOnly = true)
+    public boolean isOwner(Long accountId, Long userId) {
+        BankAccount account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new AccountNotFoundException("Account not found"));
+        return account.getUser().getId().equals(userId);
     }
 
     private AccountResponse toAccountResponse(BankAccount account) {

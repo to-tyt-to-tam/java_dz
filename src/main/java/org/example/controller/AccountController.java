@@ -9,6 +9,7 @@ import org.example.exception.NotEnoughMoneyException;
 import org.example.service.AccountService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,6 +24,7 @@ public class AccountController {
     }
 
     @PostMapping("/users/{userId}/accounts")
+    @PreAuthorize("#userId == authentication.principal.userId")
     public ResponseEntity<AccountResponse> createAccount(@PathVariable Long userId,
                                                          @RequestBody CreateAccountRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -30,16 +32,19 @@ public class AccountController {
     }
 
     @GetMapping("/users/{userId}/accounts")
+    @PreAuthorize("#userId == authentication.principal.userId or hasRole('ROLE_ADMIN')")
     public ResponseEntity<List<AccountResponse>> getUserAccounts(@PathVariable Long userId) {
         return ResponseEntity.ok(accountService.getAccountsByUserId(userId));
     }
 
     @GetMapping("/accounts/{accountId}")
+    @PreAuthorize("@accountService.isOwner(#accountId, authentication.principal.userId) or hasRole('ROLE_ADMIN')")
     public ResponseEntity<AccountResponse> getAccount(@PathVariable Long accountId) {
         return ResponseEntity.ok(accountService.getAccountById(accountId));
     }
 
     @PostMapping("/accounts/{accountId}/deposit")
+    @PreAuthorize("@accountService.isOwner(#accountId, authentication.principal.userId)")
     public ResponseEntity<AccountResponse> deposit(@PathVariable Long accountId,
                                                    @RequestBody AmountRequest request)
             throws InvalidAmountException {
@@ -47,6 +52,7 @@ public class AccountController {
     }
 
     @PostMapping("/accounts/{accountId}/withdraw")
+    @PreAuthorize("@accountService.isOwner(#accountId, authentication.principal.userId)")
     public ResponseEntity<AccountResponse> withdraw(@PathVariable Long accountId,
                                                     @RequestBody AmountRequest request)
             throws InvalidAmountException, NotEnoughMoneyException {
@@ -54,8 +60,8 @@ public class AccountController {
     }
 
     @GetMapping("/users/{userId}/accounts/summary")
+    @PreAuthorize("#userId == authentication.principal.userId or hasRole('ROLE_ADMIN')")
     public ResponseEntity<SummaryResponse> getSummary(@PathVariable Long userId) {
         return ResponseEntity.ok(accountService.getAccountsSummary(userId));
     }
-
 }
